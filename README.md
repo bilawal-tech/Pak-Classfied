@@ -52,3 +52,11 @@ Run inside `server`:
 
 ## Photo credits
 Sources of downloaded photos are listed in `server/uploads/photo-credits.txt`.
+
+## Screenshots
+
+![Home page](screenshots/clean-1-home.png)
+![Car listings](screenshots/clean-2-listings.png)
+![Chat](screenshots/clean-3-chat.png)
+![Post ad form](screenshots/clean-4-post-ad.png)
+![More pages](screenshots/clean-5-more-pages.png)
