@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors'); 
 const path = require('path');
 require('dotenv').config();
+const { startSocket } = require('./socket');
 const ConnectDB = require('./DataBase/db.until');
 
 const app = express();
@@ -25,13 +26,15 @@ app.use('/api/v1/role', require('./Router/Role'));
 app.use('/api/v1/status', require('./Router/Status'));
 app.use('/api/v1/auth', require('./Router/authRoutes'));
 app.use('/api/v1/contact', require('./Router/Contact'));
+app.use('/api/v1/chat', require('./Router/Chat'));
 
 app.get('/', (req, res) => { res.send('PakClassified Backend is Running!'); });
 
 async function Startserver() {
    try {
     await ConnectDB();
-    app.listen(port, () => console.log(`🚀 Server running on port ${port}`));
+    const server = app.listen(port, () => console.log(`🚀 Server running on port ${port}`));
+    startSocket(server);
    } catch (error) {
     console.log(`Database connection error:`, error.message);
     process.exit(1);

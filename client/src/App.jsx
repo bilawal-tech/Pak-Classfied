@@ -18,6 +18,7 @@ import AdDetails from "./pages/AdDetails";
 import SettingsPage from "./pages/SettingsPage";
 import AllAdsPage from './pages/AllAdsPage';
 import SearchPage from './pages/SearchPage';
+import Chat from './pages/Chat';
 
 // Components
 import ProtectedRoute from "./component/ProtectedRoute";
@@ -63,6 +64,8 @@ function App() {
                 <Route element={<ProtectedRoute />}>
                     <Route path="/profile" element={<UserProfile />} />
                     <Route path="/settings" element={<SettingsPage />} />
+                    <Route path="/inbox" element={<Chat />} />
+                    <Route path="/chat/:adId/:userId" element={<Chat />} />
                 </Route>
 
                 {/* 404 Page */}

@@ -71,6 +71,7 @@ const AppNavbar = () => {
                                 <NavDropdown.Item as={Link} to="/profile" onClick={closeMenu} className="dropdown-item-flex">
                                     <span><FontAwesomeIcon icon={faChartLine} className="me-2 text-success" /> Dashboard</span>
                                 </NavDropdown.Item>
+                                <NavDropdown.Item as={Link} to="/inbox" onClick={closeMenu} className="dropdown-item-flex">Messages</NavDropdown.Item>
                                 <NavDropdown.Item as={Link} to="/settings" onClick={closeMenu} className="dropdown-item-flex">
                                     <span><FontAwesomeIcon icon={faUserCog} className="me-2 text-success" /> Settings</span>
                                 </NavDropdown.Item>

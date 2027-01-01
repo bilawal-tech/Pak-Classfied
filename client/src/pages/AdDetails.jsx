@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Container, Row, Col, Carousel, Card, Image, Button, Spinner, Badge } from 'react-bootstrap';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { fetchAdDetail } from '../redux/slices/advertisementsSlice'; 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -11,6 +11,7 @@ const BACKEND_URL = "http://localhost:3300";
 
 const AdDetails = () => {
     const { id } = useParams();
+    const { user } = useSelector(state => state.user);
     const dispatch = useDispatch();
     const { details, loading, error } = useSelector(state => state.advertisment);
 
@@ -152,8 +153,8 @@ const AdDetails = () => {
                                         </div>
                                     </div>
 
-                                    <Button className="btn-contact-seller w-100 mt-4">
-                                        <FontAwesomeIcon icon={faCheckCircle} className="me-2" /> SHOW INTEREST
+                                    <Button as={Link} to={user && user.Email === OwnerId?.Email ? '/inbox' : `/chat/${id}/${OwnerId?._id}`} className="btn-contact-seller w-100 mt-4">
+                                        <FontAwesomeIcon icon={faEnvelope} className="me-2" /> {user && user.Email === OwnerId?.Email ? 'MY MESSAGES' : 'CHAT WITH SELLER'}
                                     </Button>
                                 </Card.Body>
                             </Card>
