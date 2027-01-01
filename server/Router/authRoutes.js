@@ -12,7 +12,14 @@ const storage = multer.diskStorage({
         cb(null, "user-" + Date.now() + path.extname(file.originalname));
     }
 });
-const upload = multer({ storage });
+const upload = multer({
+    storage,
+    // HEIC does not show in Chrome, so allow only these types
+    fileFilter: (req, file, cb) => {
+        const ok = /\.(jpe?g|png|webp)$/i.test(file.originalname);
+        cb(ok ? null : new Error('Only JPG, PNG and WEBP are allowed.'), ok);
+    }
+});
 
 // Routes
 router.post('/register', upload.single('Image'), registerUser); // 🛑 Added Multer
