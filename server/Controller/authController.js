@@ -116,6 +116,15 @@ async function updateProfile(req, res) {
         res.status(500).json({ success: false, message: error.message || "Update Failed" });
     }
 }
+// wrong OTP can be tried only 5 times
+async function validOtp(user, otp) {
+    if (!user || !user.resetPasswordOTP || user.resetPasswordExpires < Date.now() || user.resetAttempts >= 5) return false;
+    if (user.resetPasswordOTP === String(otp)) return true;
+    user.resetAttempts += 1;
+    await user.save();
+    return false;
+}
+
 const ForgotPassword = async (req, res) => {
     try {
         const { email } = req.body;
@@ -131,6 +140,7 @@ const ForgotPassword = async (req, res) => {
 
         const otp = Math.floor(100000 + Math.random() * 900000).toString();
         user.resetPasswordOTP = otp;
+        user.resetAttempts = 0;
         user.resetPasswordExpires = Date.now() + 10 * 60 * 1000; // 10 minutes
         await user.save();
 
@@ -185,16 +195,12 @@ const VerifyOTP = async (req, res) => {
             })
         }
 
-        if (user.resetPasswordOTP !== otp || user.resetPasswordExpires < Date.now()) {
+        if (!(await validOtp(user, otp))) {
             return res.status(400).json({
                 success: false,
                 message: "invalid or Expired OTP."
             })
         }
-        user.resetPasswordOTP = null;
-        user.resetPasswordExpires = null;
-        await user.save();
-
         res.status(200).json({ success: true, message: "OTP Verified Successfully. You can now reset your password." });
 
     } catch (error) {
@@ -206,7 +212,7 @@ const VerifyOTP = async (req, res) => {
 }
     const Resetpassword = async (req, res) => {
         try {
-            const { email, newPassword } = req.body;
+            const { email, otp, newPassword } = req.body;
             const user = await User.findOne({ Email: email })
             if (!user) {
                 return res.status(404).json({
@@ -215,7 +221,13 @@ const VerifyOTP = async (req, res) => {
                 })
             }
 
+            if (!newPassword || !(await validOtp(user, otp))) {
+                return res.status(400).json({ success: false, message: "Invalid or expired OTP." })
+            }
+
             user.Password = newPassword
+            user.resetPasswordOTP = null
+            user.resetPasswordExpires = null
             await user.save()
 
             res.status(200).json({ success: true, message: "Password has been reset successfully. Please login with your new password." });

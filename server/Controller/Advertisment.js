@@ -120,7 +120,10 @@ async function UpdateAdvertisment(req, res) {
             req.body.Images = req.files.map(file => file.path.replace(/\\/g, "/"));
         }
 
-        const updatedAd = await Advertisment.findByIdAndUpdate(id, req.body, { new: true });
+        // only these fields can be changed by the user
+        const fields = ['Name', 'Description', 'Price', 'Features', 'Images', 'StartsOn', 'EndsOn', 'CategoryId', 'CityAreaId', 'StatusId'];
+        const allowed = Object.fromEntries(Object.entries(req.body).filter(([key]) => fields.includes(key)));
+        const updatedAd = await Advertisment.findByIdAndUpdate(id, allowed, { new: true, runValidators: true });
         res.status(200).json({ success: true, advertisement: updatedAd });
     } catch (error) {
         res.status(500).json({ success: false, message: "Update failed" });

@@ -61,7 +61,7 @@ const ForgotPassword = ({ show, handleClose }) => {
         }
         setLoading(true); setError(''); setSuccess('');
         try {
-            const { data } = await axios.post(`${API_URL}/reset-password`, { email, newPassword });
+            const { data } = await axios.post(`${API_URL}/reset-password`, { email, otp, newPassword });
             setSuccess(data.message);
             setTimeout(() => {
                 handleModalClose(); // 2 second baad modal band ho jayega

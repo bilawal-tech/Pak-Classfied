@@ -1,3 +1,4 @@
+const adminOnly = require('../Middleware/adminOnly');
 const express = require('express');
 const router = express.Router();
 
@@ -7,6 +8,6 @@ const {
 } = require('../Controller/Status'); 
 
 router.get('/', GetStatus); 
-router.post('/', CreateStatus); 
+router.post('/', adminOnly, CreateStatus); 
 
 module.exports = router;

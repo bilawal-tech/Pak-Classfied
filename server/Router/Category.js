@@ -1,3 +1,4 @@
+const adminOnly = require('../Middleware/adminOnly');
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
@@ -18,6 +19,6 @@ const upload = multer({ storage: storage });
 
 
 router.get('/', AllCategory);
-router.post('/', upload.single('Image'), CreateCategory); 
+router.post('/', adminOnly, upload.single('Image'), CreateCategory); 
 
 module.exports = router;
