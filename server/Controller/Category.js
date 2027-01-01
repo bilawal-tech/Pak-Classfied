@@ -26,9 +26,6 @@ async function AllCategory(req, res) {
     try {
         const allCategories = await Category.find().sort({ Name: 1 }); 
 
-        if (allCategories.length === 0) {
-            return res.status(404).json({ success: false, message: "No categories found." });
-        }
 
         return res.status(200).json({
             success: true,

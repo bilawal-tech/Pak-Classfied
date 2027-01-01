@@ -47,12 +47,6 @@ async function GetStatus(req,res) {
         try {
             
           const Findall = await Status.find().select('Name')
-              if(Findall.length === 0){
-                return res.status(404).json({
-                    success:false,
-                    message:"No Status found in DataBase"
-                })
-              }
 
           return res.status(200).json({
             success:true,

@@ -30,6 +30,10 @@ export const fetchReferenceData = createAsyncThunk(
 
             return rejectWithValue(error.response?.data?.message || error.message || 'Failed to fetch reference data.');
         }
+    },
+    {
+        // run only once, so a failed request cannot loop
+        condition: (_, { getState }) => getState().reference.status === 'idle',
     }
 )
 
@@ -40,6 +44,7 @@ const referenceSlice = createSlice({
         categories: [],
         areas: [],
         statuses: [],
+        status: 'idle',
         loading: false,
         error: null,
     },
@@ -49,10 +54,12 @@ const referenceSlice = createSlice({
         builder
 
             .addCase(fetchReferenceData.pending, (state) => {
+                state.status = 'loading';
                 state.loading = true;
                 state.error = null;
             })
             .addCase(fetchReferenceData.fulfilled, (state, action) => {
+                state.status = 'succeeded';
                 state.loading = false;
                 state.categories = action.payload.categories;
                 state.areas = action.payload.areas;
@@ -60,6 +67,7 @@ const referenceSlice = createSlice({
             })
 
             .addCase(fetchReferenceData.rejected, (state, action) => {
+                state.status = 'failed';
                 state.loading = false;
                 state.error = action.payload;
             });

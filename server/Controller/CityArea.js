@@ -71,12 +71,6 @@ async function AllCityArea(req, res) {
             });
 
  
-        if (allCityAreas.length === 0) {
-            return res.status(404).json({
-                success: false,
-                message: "No city areas found in the database."
-            });
-        }
 
       
         return res.status(200).json({
