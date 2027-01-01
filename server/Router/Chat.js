@@ -3,6 +3,7 @@ const { isValidObjectId } = require('mongoose');
 const Message = require('../Models/Message');
 const { notify } = require('../socket');
 const Ad = require('../Models/Advertisment');
+const User = require('../Models/User');
 const { authenticate } = require('../Middleware/authMiddleware');
 
 router.use(authenticate);
@@ -30,6 +31,7 @@ async function check(req, res, next) {
     const owner = ad && String(ad.OwnerId);
     if (!ad || me === userId || (owner !== me && owner !== userId))
         return res.status(403).json({ message: 'Chat not allowed' });
+    req.ad = ad;
     next();
 }
 
@@ -38,7 +40,8 @@ router.get('/:adId/:userId', check, async (req, res) => {
     const me = req.user._id;
     const list = await Message.find({ AdId: adId, $or: [{ From: me, To: userId }, { From: userId, To: me }] })
         .sort({ createdAt: 1 });
-    res.json({ me, messages: list });
+    const other = await User.findById(userId).select('Name');
+    res.json({ me, messages: list, name: other?.Name, ad: req.ad.Name });
 });
 
 router.post('/:adId/:userId', check, async (req, res) => {

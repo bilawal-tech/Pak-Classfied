@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { Container, Form, Button, ListGroup } from 'react-bootstrap';
+import { Container, Form, Button } from 'react-bootstrap';
 import axios from 'axios';
 import { io } from 'socket.io-client';
+import './Chat.css';
 
 const API = 'http://localhost:3300/api/v1/chat';
 
@@ -46,34 +47,61 @@ const Chat = () => {
     };
 
     const body = data?.url === url ? data.body : null;
+    const box = useRef(null);
+    const count = body?.messages?.length;
+
+    // keep the newest message in view
+    useEffect(() => {
+        if (box.current) box.current.scrollTop = box.current.scrollHeight;
+    }, [count]);
+
+    const initial = (name) => (name || '?').charAt(0).toUpperCase();
+    const time = (d) => new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
     return (
-        <Container className="py-4" style={{ maxWidth: 700, minHeight: '60vh' }}>
-            <h4>{adId ? 'Chat' : 'My Messages'}</h4>
-            {error && <p className="text-danger">{error}</p>}
-            {!adId && (
-                <ListGroup>
-                    {body?.map((c) => (
-                        <ListGroup.Item key={c.key} action as={Link} to={`/chat/${c.key}`}>
-                            <strong>{c.name}</strong> ({c.ad})<div className="text-muted">{c.text}</div>
-                        </ListGroup.Item>
-                    ))}
-                    {body?.length === 0 && <p>No messages yet.</p>}
-                </ListGroup>
-            )}
-            {adId && (
-                <>
-                    {body?.messages.map((x) => (
-                        <div key={x._id} className={x.From === body.me ? 'text-end' : ''}>
-                            <span className={`d-inline-block rounded p-2 mb-2 ${x.From === body.me ? 'bg-success text-white' : 'bg-light text-dark'}`}>{x.Text}</span>
+        <Container className="chat-page">
+            <div className="chat-card">
+                <div className="chat-header">
+                    {adId && <Link to="/inbox" className="chat-back" aria-label="Back">&larr;</Link>}
+                    {adId && <div className="chat-avatar">{initial(body?.name)}</div>}
+                    <div className="chat-text">
+                        <h5>{adId ? body?.name || 'Chat' : 'My Messages'}</h5>
+                        {adId && <small>{body?.ad}</small>}
+                    </div>
+                </div>
+                {error && <div className="alert alert-danger m-3">{error}</div>}
+                {!adId && (
+                    <div className="chat-body">
+                        {body?.map((c) => (
+                            <Link key={c.key} to={`/chat/${c.key}`} className="chat-row">
+                                <div className="chat-avatar">{initial(c.name)}</div>
+                                <div className="chat-text">
+                                    <strong>{c.name}</strong> <small>• {c.ad}</small>
+                                    <div className="chat-preview">{c.text}</div>
+                                </div>
+                            </Link>
+                        ))}
+                        {body?.length === 0 && <p className="chat-empty">No messages yet.</p>}
+                    </div>
+                )}
+                {adId && (
+                    <>
+                        <div className="chat-body" ref={box}>
+                            {count === 0 && <p className="chat-empty">Say hello to start the chat.</p>}
+                            {body?.messages.map((x) => (
+                                <div key={x._id} className={`chat-bubble ${x.From === body.me ? 'mine' : ''}`}>
+                                    {x.Text}
+                                    <span>{time(x.createdAt)}</span>
+                                </div>
+                            ))}
                         </div>
-                    ))}
-                    <Form onSubmit={send} className="d-flex gap-2">
-                        <Form.Control value={text} maxLength={1000} onChange={(e) => setText(e.target.value)} placeholder="Type a message" />
-                        <Button type="submit" variant="success">Send</Button>
-                    </Form>
-                </>
-            )}
+                        <Form onSubmit={send} className="chat-input">
+                            <Form.Control value={text} maxLength={1000} onChange={(e) => setText(e.target.value)} placeholder="Type a message" />
+                            <Button type="submit" variant="success" disabled={!text.trim()}>Send</Button>
+                        </Form>
+                    </>
+                )}
+            </div>
         </Container>
     );
 };
